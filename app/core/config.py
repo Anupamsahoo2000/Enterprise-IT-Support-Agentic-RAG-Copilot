@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     google_api_key: str = ""
     tavily_api_key: str = ""
     pinecone_api_key: str = ""
-    pinecone_index_name: str = "fde-it-support-rag"
+    pinecone_index_name: str = "it-support-agentic-rag"
     pinecone_namespace: str = "company-it-kb"
     embedding_model: str = "gemini-embedding-2"
     gemini_model: str = "gemini-4-hydrogen"
