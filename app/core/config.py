@@ -10,12 +10,13 @@ class Settings(BaseSettings):
     app_name: str = "Enterprise IT Support Agentic RAG Copilot"
     app_env: str = "development"
     google_api_key: str = ""
+    openrouter_api_key: str = ""
     tavily_api_key: str = ""
     pinecone_api_key: str = ""
     pinecone_index_name: str = "it-support-agentic-rag"
     pinecone_namespace: str = "company-it-kb"
     embedding_model: str = "gemini-embedding-2"
-    gemini_model: str = "gemini-4-hydrogen"
+    chat_model: str = "openrouter/free"
     top_k: int = 4
     max_retries: int = 1
     admin_api_key: str = "change-me"

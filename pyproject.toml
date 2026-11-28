@@ -13,6 +13,7 @@ dependencies = [
     "langchain-community>=0.4.2",
     "langchain-core>=1.8.5",
     "langchain-google-genai>=4.5.3",
+    "langchain-openrouter>=0.3.0",
     "langchain-pinecone>=0.2.13",
     "langchain-tavily>=0.2.18",
     "langchain-text-splitters>=1.2.0",

@@ -1,9 +1,10 @@
 import logging
 from typing import Literal
 
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openrouter import ChatOpenRouter
 from langchain_tavily import TavilySearch
 from langgraph.graph import END, START, StateGraph
+from pydantic import SecretStr
 
 from app.core.config import get_settings
 from app.rag.state import AgentState, EvidenceGrade, RouteDecision
@@ -40,12 +41,14 @@ def get_text_content(response) -> str:
 def llm():
     global _llm
     if _llm is None:
-        if not settings.google_api_key:
-            raise RuntimeError("GOOGLE_API_KEY is missing")
-        _llm = ChatGoogleGenerativeAI(
-            model=settings.gemini_model,
+        if not settings.chat_model:
+            raise RuntimeError("CHAT_MODEL is missing")
+        if not settings.openrouter_api_key:
+            raise RuntimeError("OPENROUTER_API_KEY is missing")
+        _llm = ChatOpenRouter(
+            model=settings.chat_model,
             temperature=0,
-            google_api_key=settings.google_api_key,
+            api_key=SecretStr(settings.openrouter_api_key),
         )
     return _llm
 
@@ -70,7 +73,7 @@ def add_trace(state: AgentState, message: str):
 
 
 def route_question(state: AgentState):
-    router = llm().with_structured_output(RouteDecision, method="json_mode")
+    router = llm().with_structured_output(RouteDecision, method="json_schema")
     decision = router.invoke(f"""
 You route messages for an enterprise IT support assistant.
 Use kb for questions about company IT policies, VPN, password reset, MFA, laptop setup,
@@ -99,7 +102,7 @@ def retrieve_kb(state: AgentState):
 
 
 def grade_kb(state: AgentState):
-    grader = llm().with_structured_output(EvidenceGrade, method="json_mode")
+    grader = llm().with_structured_output(EvidenceGrade, method="json_schema")
     context = "\n\n".join(
         f"Source: {d.metadata.get('source', 'unknown')}\n{d.page_content}"
         for d in state["kb_docs"]
@@ -147,7 +150,7 @@ def search_web(state: AgentState):
 
 
 def grade_web(state: AgentState):
-    grader = llm().with_structured_output(EvidenceGrade, method="json_mode")
+    grader = llm().with_structured_output(EvidenceGrade, method="json_schema")
     grade = grader.invoke(f"""
 Question: {state["question"]}
 Web evidence:\n{state["web_results"]}
@@ -172,14 +175,11 @@ def after_web(
 
 
 def rewrite_query(state: AgentState):
-    rewritten = (
-        llm()
-        .invoke(f"""
+    rewritten = llm().invoke(f"""
 Rewrite this IT support question for better private knowledge retrieval and vendor web search.
 Preserve intent, add useful technical keywords, do not answer, return only the query.
 Question: {state["question"]}
 """)
-    )
     rewritten = get_text_content(rewritten).strip()
     return {
         "current_query": rewritten,
