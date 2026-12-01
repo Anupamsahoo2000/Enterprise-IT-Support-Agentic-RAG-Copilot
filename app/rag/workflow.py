@@ -1,7 +1,7 @@
 import logging
 from typing import Literal
 
-from langchain_openrouter import ChatOpenRouter
+from langchain_groq import ChatGroq
 from langchain_tavily import TavilySearch
 from langgraph.graph import END, START, StateGraph
 from pydantic import SecretStr
@@ -43,12 +43,12 @@ def llm():
     if _llm is None:
         if not settings.chat_model:
             raise RuntimeError("CHAT_MODEL is missing")
-        if not settings.openrouter_api_key:
-            raise RuntimeError("OPENROUTER_API_KEY is missing")
-        _llm = ChatOpenRouter(
+        if not settings.groq_api_key:
+            raise RuntimeError("GROQ_API_KEY is missing")
+        _llm = ChatGroq(
             model=settings.chat_model,
             temperature=0,
-            api_key=SecretStr(settings.openrouter_api_key),
+            api_key=SecretStr(settings.groq_api_key),
         )
     return _llm
 
